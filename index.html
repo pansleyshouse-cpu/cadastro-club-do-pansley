@@ -466,7 +466,7 @@
     console.log('Pansley CRM:', data);
 
     // Envia para n8n webhook
-    fetch('https://swiftprawn-n8n.cloudfy.live/webhook/pansley/formulario', {
+    fetch('http://2.24.65.247:5678/webhook/pansley/formulario', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
