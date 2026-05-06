@@ -318,7 +318,7 @@
 
         <div class="form-group">
           <label>Data de nascimento</label>
-          <input type="date" id="nascimento" required>
+          <input type="text" id="nascimento" placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" autocomplete="bday" required>
         </div>
 
         <div class="form-group">
@@ -424,6 +424,13 @@
     }
   }
 
+  document.getElementById('nascimento').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+    if (v.length > 5) v = v.slice(0, 5) + '/' + v.slice(5, 9);
+    this.value = v;
+  });
+
   document.getElementById('ddd').addEventListener('input', function() {
     this.value = this.value.replace(/\D/g,'').slice(0,2);
     if (this.value.length === 2) document.getElementById('telefone').focus();
@@ -446,7 +453,7 @@
       ddd:                 document.getElementById('ddd').value,
       telefone:            document.getElementById('telefone').value,
       email:               document.getElementById('email').value,
-      nascimento:          document.getElementById('nascimento').value,
+      nascimento:          (function() { const p = document.getElementById('nascimento').value.split('/'); return p.length === 3 ? p[2]+'-'+p[1]+'-'+p[0] : ''; })(),
       origem:              document.getElementById('origem').value,
       bairro:              document.getElementById('bairro').value,
       musica_favorita:     document.getElementById('musica').value,
