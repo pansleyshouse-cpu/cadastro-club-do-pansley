@@ -192,6 +192,23 @@
 
   .cta:hover  { transform:translateY(-2px); box-shadow:0 7px 0 var(--amber-dark); }
   .cta:active { transform:translateY(3px);  box-shadow:0 2px 0 var(--amber-dark); }
+  .cta:disabled { opacity:0.55; cursor:not-allowed; transform:none; box-shadow:0 5px 0 var(--amber-dark); }
+
+  .form-error {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(201,0,70,0.12);
+    border: 1.5px solid var(--red);
+    border-radius: 12px;
+    color: #ffc2d4;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .form-error.show { display: block; }
 
   .cta small {
     display:block; font-size:9px; font-weight:500;
@@ -380,10 +397,14 @@
           Ao continuar com o cadastro, declaro ser <strong style="color:rgba(255,255,255,0.8);">maior de 18 anos</strong> e estou ciente de que o benefício envolve bebida alcoólica.
         </p>
 
-        <button type="submit" class="cta">
+        <button type="submit" class="cta" id="submitBtn">
           Quero meu benefício!
           <small>Cadastro gratuito · Sem spam</small>
         </button>
+
+        <p class="form-error" id="formError" role="alert" aria-live="assertive">
+          Ops! Não conseguimos salvar seu cadastro.<br>Confira sua conexão e tente de novo.
+        </p>
 
       </form>
       <p class="terms">Ao se cadastrar você concorda em receber comunicações da Pansley.<br>Seus dados são usados apenas para promoções e novidades.</p>
@@ -442,8 +463,11 @@
     this.value = v;
   });
 
-  function submitForm(e) {
+  async function submitForm(e) {
     e.preventDefault();
+
+    const btn      = document.getElementById('submitBtn');
+    const errorBox = document.getElementById('formError');
 
     const temFilhos = document.getElementById('filhos').value;
     const faixaEtaria = temFilhos === 'sim' ? document.getElementById('faixa_etaria_filhos').value : 'nao_aplicavel';
@@ -472,16 +496,43 @@
 
     console.log('Pansley CRM:', data);
 
-    // Envia para n8n webhook
-    fetch('https://bardopansley.tech/webhook/pansley/formulario', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(r => console.log('Webhook OK:', r.status))
-      .catch(e => console.error('Webhook erro:', e));
+    // Estado "enviando": desabilita o botão e esconde erro anterior
+    errorBox.classList.remove('show');
+    btn.disabled = true;
+    const textoOriginal = btn.innerHTML;
+    btn.innerHTML = 'Enviando...';
 
-    document.getElementById('mainContent').style.display = 'none';
-    document.getElementById('successScreen').style.display = 'flex';
+    // Timeout de 15s pra não travar se o servidor não responder
+    const controller = new AbortController();
+    const timeoutId  = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      // Envia para n8n webhook
+      const res = await fetch('https://bardopansley.tech/webhook/pansley/formulario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      console.log('Webhook OK:', res.status);
+
+      // Só mostra sucesso se o envio realmente deu certo
+      document.getElementById('mainContent').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'flex';
+    } catch (err) {
+      clearTimeout(timeoutId);
+      console.error('Webhook erro:', err);
+
+      // NÃO mostra sucesso: avisa o cliente e reabilita o botão pra tentar de novo
+      errorBox.classList.add('show');
+      btn.disabled  = false;
+      btn.innerHTML = textoOriginal;
+    }
   }
 </script>
 </body>
