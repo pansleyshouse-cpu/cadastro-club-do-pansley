@@ -420,7 +420,13 @@
     <div style="margin-top:24px;width:100%;background:rgba(0,0,0,0.25);border:2px solid rgba(245,168,15,0.5);border-radius:14px;padding:22px 16px;text-align:center;">
       <div style="font-size:36px;margin-bottom:10px;">🎁</div>
       <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:#f5a80f;letter-spacing:0.06em;margin-bottom:8px;">Seu prêmio está garantido!</div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">Para resgatar, é só falar com<br>nosso garçom aqui no Pansley. 🍺</div>
+      <!-- CRM-1.1: código do cupom — preenchido via JS quando o webhook devolve o código -->
+      <div id="cupomBox" style="display:none;margin:4px 0 12px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Mostre este código ao garçom</div>
+        <div id="cupomCodigo" style="font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;color:#ffffff;letter-spacing:0.04em;line-height:1.1;">—</div>
+        <div id="cupomValidade" style="font-size:12px;color:#f5a80f;margin-top:6px;"></div>
+      </div>
+      <div id="resgateFallback" style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">Para resgatar, é só falar com<br>nosso garçom aqui no Pansley. 🍺</div>
     </div>
 
     <p style="font-size:11px;color:rgba(201,0,70,0.85);font-weight:700;text-align:center;margin-top:12px;letter-spacing:0.03em;">🔞 Proibido para menores de 18 anos</p>
@@ -520,6 +526,20 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
 
       console.log('Webhook OK:', res.status);
+
+      // CRM-1.1: se o webhook devolver o código do cupom, mostra na tela;
+      // senão, mantém a mensagem padrão do garçom (retrocompatível).
+      let payload = {};
+      try { payload = await res.json(); } catch (_) { payload = {}; }
+      const codigoFinal = payload && (payload.codigo || payload.cupom);
+      if (codigoFinal) {
+        document.getElementById('cupomCodigo').textContent = codigoFinal;
+        if (payload.validade) {
+          document.getElementById('cupomValidade').textContent = 'Válido até ' + payload.validade;
+        }
+        document.getElementById('cupomBox').style.display = 'block';
+        document.getElementById('resgateFallback').innerHTML = 'É só mostrar este código ao<br>nosso garçom aqui no Pansley. 🍺';
+      }
 
       // Só mostra sucesso se o envio realmente deu certo
       document.getElementById('mainContent').style.display = 'none';
