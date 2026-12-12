@@ -478,6 +478,10 @@
     const temFilhos = document.getElementById('filhos').value;
     const faixaEtaria = temFilhos === 'sim' ? document.getElementById('faixa_etaria_filhos').value : 'nao_aplicavel';
 
+    // Marca de origem do QR/campanha (ex.: TVs do bar usam ?canal=tv). Defensivo: vazio se ausente.
+    const _qs = new URLSearchParams(location.search);
+    const canalCadastro = (_qs.get('canal') || _qs.get('utm_source') || '').slice(0, 40);
+
     const data = {
       nome:                document.getElementById('nome').value,
       ddd:                 document.getElementById('ddd').value,
@@ -485,6 +489,7 @@
       email:               document.getElementById('email').value,
       nascimento:          (function() { const p = document.getElementById('nascimento').value.split('/'); return p.length === 3 ? p[2]+'-'+p[1]+'-'+p[0] : ''; })(),
       origem:              document.getElementById('origem').value,
+      canal_cadastro:      canalCadastro,
       bairro:              document.getElementById('bairro').value,
       musica_favorita:     document.getElementById('musica').value,
       tem_filhos:          temFilhos,
