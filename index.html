@@ -299,8 +299,8 @@
   <div class="hero">
     <div class="hero-vip">SEJA VIP!</div>
     <div class="hero-sub">Faça parte do nosso clube e tenha<br>acesso exclusivo a</div>
-    <div class="hero-perks">DESCONTOS · PROMOÇÕES · CASHBACK</div>
-    <div class="hero-cta-label">FAÇA SEU CADASTRO AGORA<br>E GARANTA SEUS BENEFÍCIOS!</div>
+    <div class="hero-perks">OFERTAS EXCLUSIVAS · PROMOÇÕES SÓ PARA MEMBROS</div>
+    <div class="hero-cta-label">FAÇA SEU CADASTRO E VIRE VIP</div>
 
     <!-- LOGO centralizada -->
     <div class="logo-wrap">
@@ -415,21 +415,22 @@
   <!-- SUCCESS -->
   <div class="success" id="successScreen">
     <div class="success-ring">🎉</div>
-    <div class="success-title">Bem-vindo(a)<br>ao clube!</div>
-    <p class="success-body">Cadastro realizado com sucesso.<br>Seu benefício está confirmado:</p>
+    <div class="success-title">Pronto, agora<br>você é VIP! 🎉</div>
+    <p class="success-body">Cadastro realizado com sucesso.<br>Agora você tem acesso às ofertas que só membro tem.</p>
     <div style="margin-top:24px;width:100%;background:rgba(0,0,0,0.25);border:2px solid rgba(245,168,15,0.5);border-radius:14px;padding:22px 16px;text-align:center;">
-      <div style="font-size:36px;margin-bottom:10px;">🎁</div>
-      <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:#f5a80f;letter-spacing:0.06em;margin-bottom:8px;">Seu prêmio está garantido!</div>
-      <!-- CRM-1.1: código do cupom — preenchido via JS quando o webhook devolve o código -->
+      <div style="font-size:36px;margin-bottom:10px;">👑</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:#f5a80f;letter-spacing:0.06em;margin-bottom:8px;">Seu código VIP</div>
+      <!-- CRM-1.1: código VIP — preenchido via JS quando o webhook devolve o código -->
       <div id="cupomBox" style="display:none;margin:4px 0 12px;">
-        <div style="font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Mostre este código ao garçom</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Mostre ao garçom</div>
         <div id="cupomCodigo" style="font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;color:#ffffff;letter-spacing:0.04em;line-height:1.1;">—</div>
         <div id="cupomValidade" style="font-size:12px;color:#f5a80f;margin-top:6px;"></div>
       </div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.6;margin:2px 0 12px;">Use a <strong style="color:#f5a80f;">oferta VIP do momento</strong>. Vale 7 dias, uma vez.<br>As ofertas mudam: chopp em dobro, Heineken, Eisenbahn 3x1 e outras. Pergunte qual está valendo hoje.</div>
       <!-- CUPOM-NUMERO (15/12): botão do WhatsApp do cupom. Aparece SÓ quando o webhook devolve wa_link
            (número dedicado do cupom). Sem wa_link, o botão não aparece e o código segue na tela. -->
       <a id="cupomWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:2px 0 12px;padding:13px 16px;background:#25D366;color:#073024;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.03em;text-decoration:none;border-radius:12px;">
-        <span style="font-size:17px;line-height:1;">💬</span> Receber meu cupom no WhatsApp
+        <span style="font-size:17px;line-height:1;">💬</span> Receber meu código VIP no WhatsApp
       </a>
       <div id="resgateFallback" style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">Para resgatar, é só falar com<br>nosso garçom aqui no Pansley. 🍺</div>
     </div>
@@ -547,7 +548,7 @@
       }
 
       // CUPOM-NUMERO (15/12): se o webhook devolver o wa_link (número dedicado do cupom), mostra o
-      // botão "Receber meu cupom no WhatsApp"; ele abre o wa.me com a ref de uso único e o robô
+      // botão "Receber meu código VIP no WhatsApp"; ele abre o wa.me com a ref de uso único e o robô
       // responde. Sem wa_link, o botão fica escondido e o código segue na tela (retrocompatível).
       const waLink = payload && payload.wa_link;
       if (waLink) {
