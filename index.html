@@ -429,7 +429,7 @@
       <!-- CUPOM-NUMERO (15/12): botão do WhatsApp do cupom. Aparece SÓ quando o webhook devolve wa_link
            (número dedicado do cupom). Sem wa_link, o botão não aparece e o código segue na tela. -->
       <a id="cupomWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:2px 0 12px;padding:13px 16px;background:#25D366;color:#073024;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.03em;text-decoration:none;border-radius:12px;">
-        <span style="font-size:17px;line-height:1;">💬</span> Receber meu cupom no WhatsApp
+        <span style="font-size:17px;line-height:1;">💬</span> Receber meu código VIP no WhatsApp
       </a>
       <div id="resgateFallback" style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">Para resgatar, é só falar com<br>nosso garçom aqui no Pansley. 🍺</div>
     </div>
@@ -547,7 +547,7 @@
       }
 
       // CUPOM-NUMERO (15/12): se o webhook devolver o wa_link (número dedicado do cupom), mostra o
-      // botão "Receber meu cupom no WhatsApp"; ele abre o wa.me com a ref de uso único e o robô
+      // botão "Receber meu código VIP no WhatsApp"; ele abre o wa.me com a ref de uso único e o robô
       // responde. Sem wa_link, o botão fica escondido e o código segue na tela (retrocompatível).
       const waLink = payload && payload.wa_link;
       if (waLink) {
