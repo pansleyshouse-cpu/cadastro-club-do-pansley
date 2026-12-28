@@ -559,7 +559,7 @@
 
     const ddd      = document.getElementById('ddd').value;
     const telefone = document.getElementById('telefone').value;
-    const semTelefone = avisar('telefoneErro', (ddd + telefone).replace(/\D/g, '').length === 11 ? '' : 'Confira o WhatsApp: DDD e 9 números.');
+    const semTelefone = avisar('telefoneErro', /^\d{2}9\d{8}$/.test((ddd + telefone).replace(/\D/g, '')) ? '' : 'Confira o WhatsApp: DDD e 9 números, começando com 9.');
     const semBairro   = avisar('bairroErro', document.getElementById('bairro').value.trim() ? '' : 'Escreva o nome do seu bairro.');
     if (semTelefone || semBairro) {
       document.getElementById(semTelefone ? 'telefone' : 'bairro').focus();

@@ -125,8 +125,8 @@ test('bairro só com espaço não passa; com texto, vai sem as pontas', async ()
   assert.equal((await cadastrar({ bairro: '  Centro ' })).envios[0].bairro, 'Centro')
 })
 
-test('telefone faltando número não passa', async () => {
-  const p = abrir({ telefone: '9000-000' })
+for (const telefone of ['9000-000', '30000-0000', '']) test(`telefone "${telefone}" não passa`, async () => {
+  const p = abrir({ telefone })
   await p.enviar()
   assert.notEqual(p.aviso('telefoneErro'), '')
   assert.equal(p.envios.length, 0)
