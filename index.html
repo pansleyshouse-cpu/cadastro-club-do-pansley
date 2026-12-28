@@ -210,6 +210,23 @@
   }
   .form-error.show { display: block; }
 
+  .confirma {
+    margin-top: 20px;
+    padding: 18px 14px;
+    border: 2px solid var(--amber);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .confirma strong { display:block; font-size:22px; margin:6px 0 14px; }
+  .confirma button {
+    width:100%; min-height:48px; border-radius:10px;
+    font-family:'Inter',sans-serif; font-size:15px; font-weight:700; cursor:pointer;
+  }
+  #telefoneCerto  { background:var(--amber); color:var(--dark); border:none; margin-bottom:10px; }
+  #telefoneErrado { background:transparent; color:var(--white); border:1.5px solid rgba(255,255,255,0.45); }
+
   .cta small {
     display:block; font-size:9px; font-weight:500;
     letter-spacing:0.08em; opacity:0.5; margin-top:3px;
@@ -263,19 +280,38 @@
     line-height:1.65; margin-bottom:22px;
   }
 
-  .success-badge {
-    background:rgba(245,168,15,0.12);
-    border:2px solid var(--amber);
-    border-radius:10px;
-    padding:13px 22px;
+  .success-card {
+    width:100%;
+    background:rgba(0,0,0,0.25);
+    border:2px solid rgba(245,168,15,0.5);
+    border-radius:14px;
+    padding:22px 16px;
+  }
+  .success-card h2 {
     font-family:'Unbounded',sans-serif;
-    font-size:12px; font-weight:700;
-    color:var(--amber); letter-spacing:0.04em;
+    font-size:15px; font-weight:700; line-height:1.4;
+    color:var(--amber); margin-bottom:8px;
+  }
+  .success-card p { font-size:14px; line-height:1.55; }
+
+  .whatsapp-btn {
+    display:flex; align-items:center; justify-content:center;
+    width:100%; min-height:56px; margin:16px 0;
+    padding:14px 12px;
+    background:#25D366; color:#073024;
+    border-radius:12px; text-decoration:none;
+    font-size:17px; font-weight:700; line-height:1.3;
+  }
+
+  .maior18 {
+    margin-top:16px; padding:8px 14px;
+    background:var(--red); color:var(--white);
+    border-radius:8px; font-size:13px; font-weight:700;
   }
 
   .success-footer {
-    margin-top:20px; font-size:13px;
-    color:rgba(255,255,255,0.42); line-height:1.6;
+    margin-top:20px; font-size:14px;
+    color:rgba(255,255,255,0.85); line-height:1.6;
   }
 
   /* ===== ANIMATIONS ===== */
@@ -326,6 +362,7 @@
             <input type="tel" id="ddd" class="ddd" placeholder="DDD" maxlength="2" pattern="\d{2}" required>
             <input type="tel" id="telefone" placeholder="9 9999-9999" maxlength="10" required>
           </div>
+          <p class="form-error" id="telefoneErro" role="alert"></p>
         </div>
 
         <div class="form-group">
@@ -353,6 +390,7 @@
         <div class="form-group">
           <label>Bairro em São José dos Campos</label>
           <input type="text" id="bairro" placeholder="Ex: Vila Maria, Jardim Paulista…" required autocomplete="off">
+          <p class="form-error" id="bairroErro" role="alert"></p>
         </div>
 
         <div class="form-group">
@@ -402,6 +440,13 @@
           <small>Cadastro gratuito · Sem spam</small>
         </button>
 
+        <div class="confirma" id="confirmaTelefone" role="group" aria-label="Confira seu WhatsApp" style="display:none;">
+          Seu WhatsApp é este?
+          <strong id="telefoneDigitado"></strong>
+          <button type="button" id="telefoneCerto">Sim, está certo</button>
+          <button type="button" id="telefoneErrado">Corrigir número</button>
+        </div>
+
         <p class="form-error" id="formError" role="alert" aria-live="assertive">
           Ops! Não conseguimos salvar seu cadastro.<br>Confira sua conexão e tente de novo.
         </p>
@@ -415,28 +460,27 @@
   <!-- SUCCESS -->
   <div class="success" id="successScreen">
     <div class="success-ring">🎉</div>
-    <div class="success-title">Pronto, agora<br>você é VIP! 🎉</div>
-    <p class="success-body">Cadastro realizado com sucesso.<br>Agora você tem acesso às ofertas que só membro tem.</p>
-    <div style="margin-top:24px;width:100%;background:rgba(0,0,0,0.25);border:2px solid rgba(245,168,15,0.5);border-radius:14px;padding:22px 16px;text-align:center;">
-      <div style="font-size:36px;margin-bottom:10px;">👑</div>
-      <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:#f5a80f;letter-spacing:0.06em;margin-bottom:8px;">Seu código VIP</div>
-      <!-- CRM-1.1: código VIP — preenchido via JS quando o webhook devolve o código -->
-      <div id="cupomBox" style="display:none;margin:4px 0 12px;">
-        <div style="font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Mostre ao garçom</div>
-        <div id="cupomCodigo" style="font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;color:#ffffff;letter-spacing:0.04em;line-height:1.1;">—</div>
-        <div id="cupomValidade" style="font-size:12px;color:#f5a80f;margin-top:6px;"></div>
-      </div>
-      <!-- CUPOM-NUMERO (15/12): botão do WhatsApp do cupom. Aparece SÓ quando o webhook devolve wa_link
-           (número dedicado do cupom). Sem wa_link, o botão não aparece e o código segue na tela. -->
-      <a id="cupomWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:2px 0 12px;padding:13px 16px;background:#25D366;color:#073024;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.03em;text-decoration:none;border-radius:12px;">
-        <span style="font-size:17px;line-height:1;">💬</span> Receber meu código VIP no WhatsApp
-      </a>
-      <div style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.6;margin:2px 0 12px;">Use a <strong style="color:#f5a80f;">oferta VIP do momento</strong>. Vale 7 dias, uma vez.<br>As ofertas mudam: chopp em dobro, Heineken, Eisenbahn 3x1 e outras. Pergunte qual está valendo hoje.</div>
-      <div id="resgateFallback" style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">Para resgatar, é só falar com<br>nosso garçom aqui no Pansley. 🍺</div>
+    <div class="success-title">Pronto, agora<br>você é VIP!</div>
+
+    <!-- Com o link do WhatsApp o código não aparece: ele chega na conversa. -->
+    <div class="success-card" id="telaWhatsapp" style="display:none;">
+      <h2>Falta só pegar seu cupom</h2>
+      <p>Toque no botão e envie a mensagem que já vem pronta. O cupom chega na conversa.</p>
+      <a class="whatsapp-btn" id="cupomWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer">Receber meu cupom no WhatsApp</a>
     </div>
 
-    <p style="font-size:11px;color:rgba(201,0,70,0.85);font-weight:700;text-align:center;margin-top:12px;letter-spacing:0.03em;">🔞 Proibido para menores de 18 anos</p>
-    <p class="success-footer" style="margin-top:8px;">Válido por 7 dias.<br><strong style="color:var(--amber)">Saúde! 🍻</strong></p>
+    <!-- Sem o link, ninguém fica sem cupom: o código aparece aqui. -->
+    <div class="success-card" id="telaCodigo" style="display:none;">
+      <h2>Seu cupom</h2>
+      <div id="cupomBox" style="display:none;">
+        <div id="cupomCodigo" style="font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;line-height:1.3;"></div>
+        <div id="cupomValidade" style="font-size:14px;color:var(--amber);margin:4px 0 10px;"></div>
+      </div>
+      <p id="resgateFallback">Fale com o garçom aqui no Pansley para usar.</p>
+    </div>
+
+    <p class="success-footer">Vale uma vez, por 7 dias, na oferta VIP do dia.<br>Pergunte ao garçom qual é.</p>
+    <p class="maior18">🔞 Proibido para menores de 18 anos</p>
   </div>
 
 </div><!-- /page -->
@@ -466,6 +510,7 @@
 
   document.getElementById('ddd').addEventListener('input', function() {
     this.value = this.value.replace(/\D/g,'').slice(0,2);
+    perguntarTelefone(false); // mudou o número: a pergunta de antes não vale mais
     if (this.value.length === 2) document.getElementById('telefone').focus();
   });
 
@@ -473,11 +518,58 @@
     let v = this.value.replace(/\D/g,'');
     if (v.length > 5) v = v.slice(0,5) + '-' + v.slice(5,9);
     this.value = v;
+    perguntarTelefone(false);
   });
 
+  // Número do WhatsApp que só entrega cupom. Link para qualquer outro lugar é ignorado.
+  const WHATSAPP_CUPOM = 'https://wa.me/5512997226890';
+
+  // Botão com o texto do Felipe. A referência é o que o servidor lê para achar o cadastro. '' = sem link que sirva.
+  function linkDoCupom(waLink) {
+    let url;
+    try { url = new URL(waLink); } catch (_) { return ''; }
+    const ref = /ref[\s:]*([A-Z2-9]{8})/i.exec(url.searchParams.get('text') || '');
+    if (url.origin + url.pathname !== WHATSAPP_CUPOM || url.username || !ref) return '';
+    return WHATSAPP_CUPOM + '?text=' + encodeURIComponent('Quero receber o meu cupom (ref ' + ref[1] + ')');
+  }
+
+  function avisar(id, texto) {
+    const box = document.getElementById(id);
+    box.textContent = texto;
+    box.classList.toggle('show', !!texto);
+    return !!texto;
+  }
+
+  function perguntarTelefone(mostrar) {
+    document.getElementById('confirmaTelefone').style.display = mostrar ? 'block' : 'none';
+    document.getElementById('submitBtn').style.display = mostrar ? 'none' : 'block';
+  }
+
+  document.getElementById('telefoneCerto').addEventListener('click', () => enviarCadastro());
+  document.getElementById('telefoneErrado').addEventListener('click', () => {
+    perguntarTelefone(false);
+    document.getElementById('telefone').focus();
+  });
+
+  // Confere e pergunta o telefone; quem envia é o "Sim, está certo".
   async function submitForm(e) {
     e.preventDefault();
 
+    const ddd      = document.getElementById('ddd').value;
+    const telefone = document.getElementById('telefone').value;
+    const semTelefone = avisar('telefoneErro', (ddd + telefone).replace(/\D/g, '').length === 11 ? '' : 'Confira o WhatsApp: DDD e 9 números.');
+    const semBairro   = avisar('bairroErro', document.getElementById('bairro').value.trim() ? '' : 'Escreva o nome do seu bairro.');
+    if (semTelefone || semBairro) {
+      document.getElementById(semTelefone ? 'telefone' : 'bairro').focus();
+      return;
+    }
+    document.getElementById('formError').classList.remove('show');
+    document.getElementById('telefoneDigitado').textContent = '(' + ddd + ') ' + telefone;
+    perguntarTelefone(true);
+  }
+
+  async function enviarCadastro() {
+    perguntarTelefone(false);
     const btn      = document.getElementById('submitBtn');
     const errorBox = document.getElementById('formError');
 
@@ -491,7 +583,7 @@
       email:               document.getElementById('email').value,
       nascimento:          (function() { const p = document.getElementById('nascimento').value.split('/'); return p.length === 3 ? p[2]+'-'+p[1]+'-'+p[0] : ''; })(),
       origem:              document.getElementById('origem').value,
-      bairro:              document.getElementById('bairro').value,
+      bairro:              document.getElementById('bairro').value.trim(),
       musica_favorita:     document.getElementById('musica').value,
       tem_filhos:          temFilhos,
       faixa_etaria_filhos: faixaEtaria,
@@ -505,8 +597,6 @@
     const dataFmt= agora.toLocaleDateString('pt-BR');
     data.codigo       = codigo;
     data.hora_cadastro= hora;
-
-    console.log('Pansley CRM:', data);
 
     // Estado "enviando": desabilita o botão e esconde erro anterior
     errorBox.classList.remove('show');
@@ -533,28 +623,21 @@
 
       console.log('Webhook OK:', res.status);
 
-      // CRM-1.1: se o webhook devolver o código do cupom, mostra na tela;
-      // senão, mantém a mensagem padrão do garçom (retrocompatível).
       let payload = {};
-      try { payload = await res.json(); } catch (_) { payload = {}; }
-      const codigoFinal = payload && (payload.codigo || payload.cupom);
-      if (codigoFinal) {
-        document.getElementById('cupomCodigo').textContent = codigoFinal;
-        if (payload.validade) {
-          document.getElementById('cupomValidade').textContent = 'Válido até ' + payload.validade;
+      try { payload = (await res.json()) || {}; } catch (_) { payload = {}; }
+      const link = linkDoCupom(payload.wa_link);
+      if (link) {
+        document.getElementById('cupomWhatsappBtn').href = link;
+        document.getElementById('telaWhatsapp').style.display = 'block';
+      } else {
+        const codigoFinal = payload.codigo || payload.cupom;
+        if (codigoFinal) {
+          document.getElementById('cupomCodigo').textContent = codigoFinal;
+          if (payload.validade) document.getElementById('cupomValidade').textContent = 'Válido até ' + payload.validade;
+          document.getElementById('cupomBox').style.display = 'block';
+          document.getElementById('resgateFallback').textContent = 'Mostre este código ao garçom aqui no Pansley.';
         }
-        document.getElementById('cupomBox').style.display = 'block';
-        document.getElementById('resgateFallback').innerHTML = 'É só mostrar este código ao<br>nosso garçom aqui no Pansley. 🍺';
-      }
-
-      // CUPOM-NUMERO (15/12): se o webhook devolver o wa_link (número dedicado do cupom), mostra o
-      // botão "Receber meu código VIP no WhatsApp"; ele abre o wa.me com a ref de uso único e o robô
-      // responde. Sem wa_link, o botão fica escondido e o código segue na tela (retrocompatível).
-      const waLink = payload && payload.wa_link;
-      if (waLink) {
-        const waBtn = document.getElementById('cupomWhatsappBtn');
-        waBtn.href = waLink;
-        waBtn.style.display = 'flex';
+        document.getElementById('telaCodigo').style.display = 'block';
       }
 
       // Só mostra sucesso se o envio realmente deu certo
