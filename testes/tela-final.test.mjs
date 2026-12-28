@@ -57,6 +57,17 @@ test('com o link do WhatsApp: botão com a mensagem do Felipe e a ref; o código
   assert.equal(p.campo('cupomCodigo').textContent, '')
 })
 
+test('a frase do garçom só aparece depois do toque no botão; o código nunca', async () => {
+  const p = await cadastrar({ resposta: { ...CUPOM, wa_link: LINK } })
+  assert.equal(p.visivel('naoChegou'), false, 'primeiro a pessoa manda a mensagem')
+  p.campo('cupomWhatsappBtn').ouvintes.click()
+  assert.equal(p.visivel('naoChegou'), true)
+  assert.equal(p.visivel('telaWhatsapp'), true, 'o botão continua, para tentar de novo')
+  assert.equal(p.visivel('telaCodigo'), false)
+  assert.equal(p.campo('cupomCodigo').textContent, '')
+  assert.match(html, /id="naoChegou"[^>]*style="display:none;[^>]*>Não chegou\? Diga seu nome ao garçom: ele confirma a validade do seu cupom\.</)
+})
+
 const ruins = {
   'sem link': undefined,
   'link nulo (número não configurado)': null,

@@ -469,6 +469,8 @@
       <h2>Falta só pegar seu cupom</h2>
       <p>Toque no botão e envie a mensagem que já vem pronta. O cupom chega na conversa.</p>
       <a class="whatsapp-btn" id="cupomWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer">Receber meu cupom no WhatsApp</a>
+      <!-- Só depois do toque: primeiro a pessoa manda a mensagem. -->
+      <p id="naoChegou" role="status" style="display:none;margin-top:14px;">Não chegou? Diga seu nome ao garçom: ele confirma a validade do seu cupom.</p>
     </div>
 
     <!-- Sem o link, ninguém fica sem cupom: o código aparece aqui. -->
@@ -546,6 +548,10 @@
     document.getElementById('confirmaTelefone').style.display = mostrar ? 'block' : 'none';
     document.getElementById('submitBtn').style.display = mostrar ? 'none' : 'block';
   }
+
+  document.getElementById('cupomWhatsappBtn').addEventListener('click', () => {
+    document.getElementById('naoChegou').style.display = 'block';
+  });
 
   document.getElementById('telefoneCerto').addEventListener('click', () => enviarCadastro());
   document.getElementById('telefoneErrado').addEventListener('click', () => {
