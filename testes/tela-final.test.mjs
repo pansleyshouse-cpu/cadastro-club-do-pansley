@@ -13,7 +13,7 @@ const PREENCHIDO = { nome: 'Pessoa Inventada', ddd: '12', telefone: '90000-0000'
 function abrir({ resposta = CUPOM, status = 200, ...digitado } = {}) {
   const campos = {}, envios = [], console_ = []
   const campo = (id) => (campos[id] ??= {
-    value: '', textContent: '', innerHTML: '', href: '', style: {}, classes: new Set(), ouvintes: {}, focus() { this.focado = true },
+    value: '', textContent: '', innerHTML: '', href: '', style: {}, classes: new Set(), ouvintes: {}, focus() { this.focado = true }, scrollIntoView() { this.rolou = true },
     addEventListener(tipo, f) { this.ouvintes[tipo] = f },
     classList: {
       add: (c) => campos[id].classes.add(c),
@@ -52,6 +52,8 @@ test('com o link do WhatsApp: botão com a mensagem do Felipe e a ref; o código
   assert.equal(p.visivel('telaWhatsapp'), true)
   assert.equal(p.visivel('telaCodigo'), false)
   assert.equal(p.visivel('successScreen'), true)
+  assert.equal(p.campo('heroTexto').style.display, 'none') // já cadastrou: sem "faça seu cadastro"
+  assert.equal(p.campo('successScreen').rolou, true)
   assert.equal(p.campo('cupomCodigo').textContent, '')
 })
 
