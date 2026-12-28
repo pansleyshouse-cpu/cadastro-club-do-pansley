@@ -33,11 +33,9 @@ function abrir({ resposta = CUPOM, status = 200, ...digitado } = {}) {
     visivel: (id) => campo(id).style.display !== 'none' && !!campo(id).style.display,
   }
 }
-/** Envia e confirma o telefone. */
 async function cadastrar(opcoes) {
   const p = abrir(opcoes)
   await p.enviar()
-  await p.campo('telefoneCerto').ouvintes.click()
   return p
 }
 
@@ -49,10 +47,10 @@ test('com o link do WhatsApp: botão com a mensagem do Felipe e a ref; o código
   assert.match(texto, /^Quero receber o meu cupom/)
   // A mesma leitura que o servidor faz da mensagem.
   assert.equal(texto.toUpperCase().match(/REF[\s:]*([A-Z2-9]{8})/)[1], REF)
-  assert.equal(p.visivel('telaWhatsapp'), true)
-  assert.equal(p.visivel('telaCodigo'), false)
+  assert.equal(p.visivel('cupomWhatsappBtn'), true)
+  assert.equal(p.visivel('cupomBox'), false)
   assert.equal(p.visivel('successScreen'), true)
-  assert.equal(p.campo('heroTexto').style.display, 'none') // já cadastrou: sem "faça seu cadastro"
+  assert.equal(p.campo('resgateFallback').innerHTML, '', 'não manda mostrar um código que não está na tela')
   assert.equal(p.campo('successScreen').rolou, true)
   assert.equal(p.campo('cupomCodigo').textContent, '')
 })
@@ -62,8 +60,8 @@ test('a frase do garçom só aparece depois do toque no botão; o código nunca'
   assert.equal(p.visivel('naoChegou'), false, 'primeiro a pessoa manda a mensagem')
   p.campo('cupomWhatsappBtn').ouvintes.click()
   assert.equal(p.visivel('naoChegou'), true)
-  assert.equal(p.visivel('telaWhatsapp'), true, 'o botão continua, para tentar de novo')
-  assert.equal(p.visivel('telaCodigo'), false)
+  assert.equal(p.visivel('cupomWhatsappBtn'), true, 'o botão continua, para tentar de novo')
+  assert.equal(p.visivel('cupomBox'), false)
   assert.equal(p.campo('cupomCodigo').textContent, '')
   assert.match(html, /id="naoChegou"[^>]*style="display:none;[^>]*>Não chegou\? Diga seu nome ao garçom: ele confirma a validade do seu cupom\.</)
 })
@@ -82,56 +80,24 @@ const ruins = {
 for (const [nome, wa_link] of Object.entries(ruins)) {
   test(`${nome}: mostra o código como hoje`, async () => {
     const p = await cadastrar({ resposta: { ...CUPOM, wa_link } })
-    assert.equal(p.visivel('telaWhatsapp'), false)
-    assert.equal(p.visivel('telaCodigo'), true)
-    assert.equal(p.campo('cupomCodigo').textContent, 'PAN-000111')
+    assert.equal(p.visivel('cupomWhatsappBtn'), false)
     assert.equal(p.visivel('cupomBox'), true)
+    assert.equal(p.campo('cupomCodigo').textContent, 'PAN-000111')
+    assert.match(p.campo('resgateFallback').innerHTML, /mostrar este código/)
     assert.match(p.campo('cupomValidade').textContent, /03\/01\/2027/)
   })
 }
 
 test('sem link e sem código: manda falar com o garçom', async () => {
   const p = await cadastrar({ resposta: {} })
-  assert.equal(p.visivel('telaCodigo'), true)
   assert.equal(p.visivel('cupomBox'), false)
-})
-
-test('antes de enviar mostra o número e pergunta; corrigir não envia', async () => {
-  const p = abrir()
-  await p.enviar()
-  assert.equal(p.envios.length, 0)
-  assert.equal(p.visivel('confirmaTelefone'), true)
-  assert.equal(p.campo('telefoneDigitado').textContent, '(12) 90000-0000')
-  p.campo('telefoneErrado').ouvintes.click()
-  assert.equal(p.visivel('confirmaTelefone'), false)
-  assert.equal(p.campo('telefone').focado, true)
-  assert.equal(p.envios.length, 0)
-})
-
-test('confirmou: envia uma vez, com os mesmos campos de hoje', async () => {
-  const p = await cadastrar()
-  assert.equal(p.envios.length, 1)
-  assert.deepEqual(Object.keys(p.envios[0]).sort(), ['bairro', 'cadastrado_em', 'codigo', 'ddd', 'email', 'faixa_etaria_filhos', 'hora_cadastro', 'musica_favorita', 'nascimento', 'nome', 'origem', 'telefone', 'tem_filhos'])
-  assert.equal(p.envios[0].telefone, '90000-0000')
-  assert.equal(p.envios[0].nascimento, '1990-05-10')
-})
-
-test('mudou o número depois da pergunta: a pergunta some e volta com o número novo', async () => {
-  const p = abrir()
-  await p.enviar()
-  p.campo('telefone').value = '911112222'
-  p.campo('telefone').ouvintes.input.call(p.campo('telefone'))
-  assert.equal(p.visivel('confirmaTelefone'), false)
-  await p.enviar()
-  assert.equal(p.campo('telefoneDigitado').textContent, '(12) 91111-2222')
-  assert.equal(p.envios.length, 0)
+  assert.equal(p.visivel('cupomWhatsappBtn'), false)
 })
 
 test('bairro só com espaço não passa; com texto, vai sem as pontas', async () => {
   const p = abrir({ bairro: '   ' })
   await p.enviar()
   assert.notEqual(p.aviso('bairroErro'), '')
-  assert.equal(p.visivel('confirmaTelefone'), false)
   assert.equal(p.envios.length, 0)
   assert.equal((await cadastrar({ bairro: '  Centro ' })).envios[0].bairro, 'Centro')
 })
@@ -155,7 +121,17 @@ test('nenhum dado do cliente vai para o console', async () => {
   assert.doesNotMatch(p.console_.join(), /Inventada|90000|exemplo\.test|1990|PAN-/)
 })
 
-test('a tela final fala do prazo de 7 dias uma vez só em cada caso', () => {
-  const tela = html.slice(html.indexOf('id="successScreen"'), html.indexOf('<!-- /page -->'))
-  assert.equal(tela.match(/7 dias/g).length, 1)
+test('envia direto, sem pergunta no meio, com os mesmos campos de sempre', async () => {
+  const p = await cadastrar()
+  assert.equal(p.envios.length, 1)
+  assert.deepEqual(Object.keys(p.envios[0]).sort(), ['bairro', 'cadastrado_em', 'codigo', 'ddd', 'email', 'faixa_etaria_filhos', 'hora_cadastro', 'musica_favorita', 'nascimento', 'nome', 'origem', 'telefone', 'tem_filhos'])
+  assert.deepEqual([p.envios[0].telefone, p.envios[0].nascimento], ['90000-0000', '1990-05-10'])
+})
+
+test('os textos que já estavam no ar continuam iguais', () => {
+  const texto = html.replace(/<script>[\s\S]*<\/script>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  for (const t of ['FAÇA SEU CADASTRO E VIRE VIP', 'Pronto, agora você é VIP! 🎉', 'Cadastro realizado com sucesso. Agora você tem acesso às ofertas que só membro tem.', 'Seu código VIP', 'Mostre ao garçom',
+    'Use a oferta VIP do momento . Vale 7 dias, uma vez. As ofertas mudam: chopp em dobro, Heineken, Eisenbahn 3x1 e outras. Pergunte qual está valendo hoje.',
+    'Para resgatar, é só falar com nosso garçom aqui no Pansley. 🍺', '🔞 Proibido para menores de 18 anos', 'Válido por 7 dias. Saúde! 🍻',
+    'Ao se cadastrar você concorda em receber comunicações da Pansley.']) assert.ok(texto.includes(t), t)
 })
